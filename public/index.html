@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Keys · Kişisel kasa</title>
+    <link rel="stylesheet" href="/assets/icons.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar" aria-label="Kasa menüsü">
+            <a class="brand" href="/" aria-label="Keys ana sayfa">
+                <span class="brand-mark"><i class="icon i-key" aria-hidden="true"></i></span>
+                <span><strong>Keys</strong><small>Kişisel kasa</small></span>
+            </a>
+            <nav id="navigation" class="navigation" aria-label="Kayıt kategorileri">
+                <div class="nav-group">
+                    <button type="button" class="nav-item active" data-filter="all" aria-current="page">
+                        <i class="icon i-squares-four" aria-hidden="true"></i><span>Tüm kayıtlar</span><span class="nav-count" data-count="all">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-filter="favorites">
+                        <i class="icon i-star" aria-hidden="true"></i><span>Favoriler</span><span class="nav-count" data-count="favorites">0</span>
+                    </button>
+                </div>
+                <div class="nav-group categories">
+                    <p>Kategoriler</p>
+                    <button type="button" class="nav-item" data-filter="login">
+                        <i class="icon i-globe" aria-hidden="true"></i><span>Web girişleri</span><span class="nav-count" data-count="login">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-filter="server">
+                        <i class="icon i-hard-drives" aria-hidden="true"></i><span>Sunucular</span><span class="nav-count" data-count="server">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-filter="key">
+                        <i class="icon i-key" aria-hidden="true"></i><span>Anahtarlar</span><span class="nav-count" data-count="key">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-filter="note">
+                        <i class="icon i-note" aria-hidden="true"></i><span>Notlar</span><span class="nav-count" data-count="note">0</span>
+                    </button>
+                </div>
+            </nav>
+            <div class="sidebar-footer"><i class="icon i-hard-drives" aria-hidden="true"></i> Yerel kasa</div>
+        </aside>
+
+        <div class="main-shell">
+            <header class="topbar">
+                <div class="topbar-label"><i class="icon i-stack" aria-hidden="true"></i> <span>Kasam</span></div>
+                <label class="search">
+                    <i class="icon i-magnifying-glass" aria-hidden="true"></i>
+                    <input id="search" type="search" placeholder="Kayıt ara…" aria-label="Kayıt ara">
+                    <kbd>Ctrl K</kbd>
+                </label>
+            </header>
+            <main class="main">
+                <header class="page-header">
+                    <span class="vault-emblem" aria-hidden="true"><i class="icon i-key"></i></span>
+                    <div>
+                        <h1 id="page-title">Tüm kayıtlar</h1>
+                        <p id="page-description">Giriş bilgilerin, sunucuların ve önemli bağlantıların.</p>
+                    </div>
+                    <button id="new-record" class="button primary" type="button"><i class="icon i-plus" aria-hidden="true"></i> Yeni kayıt</button>
+                </header>
+                <div class="workspace">
+                    <section class="panel records-panel" aria-labelledby="list-title">
+                        <div class="panel-header">
+                            <h2 id="list-title">Kayıtlar <span id="record-count" class="tally">0</span></h2>
+                            <label class="sort-control">
+                                <i class="icon i-sort-ascending" aria-hidden="true"></i>
+                                <select id="sort" aria-label="Kayıtları sırala">
+                                    <option value="recent">Son güncellenen</option>
+                                    <option value="title">Ada göre</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="record-list" class="record-list" aria-live="polite"></div>
+                    </section>
+                    <aside id="details" class="panel detail-panel" aria-label="Kayıt ayrıntıları"></aside>
+                </div>
+                <p id="load-error" class="inline-error" role="alert" hidden></p>
+            </main>
+        </div>
+    </div>
+
+    <dialog id="editor" class="editor" aria-labelledby="editor-title">
+        <form id="record-form">
+            <header class="dialog-header">
+                <h2 id="editor-title">Yeni kayıt</h2>
+                <button type="button" class="icon-button" data-close="editor" aria-label="Kapat"><i class="icon i-x" aria-hidden="true"></i></button>
+            </header>
+            <div class="form-body">
+                <div class="form-grid">
+                    <label for="title">Başlık <span aria-hidden="true">*</span><input id="title" name="title" required maxlength="180" autocomplete="off" placeholder="Örn. Üretim sunucusu"></label>
+                    <label for="kind">Kategori<select id="kind" name="kind" aria-label="Kategori">
+                        <option value="login">Web girişi</option>
+                        <option value="server">Sunucu</option>
+                        <option value="key">Anahtar</option>
+                        <option value="note">Not</option>
+                    </select></label>
+                </div>
+                <div class="form-grid server-fields" id="server-fields">
+                    <label for="host">Sunucu / IP<input id="host" name="host" maxlength="500" autocomplete="off" placeholder="Örn. sunucu.ornek.com"></label>
+                    <label for="port">Port<input id="port" name="port" maxlength="5" inputmode="numeric" pattern="[0-9]*" placeholder="22"></label>
+                </div>
+                <div id="credential-fields">
+                    <label for="username">Kullanıcı adı / e-posta<input id="username" name="username" maxlength="300" autocomplete="off"></label>
+                    <div>
+                        <div class="link-heading">
+                            <label for="secret" id="secret-label">Parola / gizli bilgi</label>
+                            <button type="button" id="choose-key" class="button text-button" hidden><i class="icon i-note" aria-hidden="true"></i> Dosyadan al</button>
+                        </div>
+                        <textarea id="secret" class="secret-input" name="secret" rows="2" maxlength="64000" autocomplete="off" spellcheck="false" placeholder="Parola, token veya özel anahtar"></textarea>
+                        <input type="file" id="key-file" hidden>
+                    </div>
+                </div>
+                <div id="ssh-key-fields" hidden>
+                    <div class="link-heading">
+                        <label for="ssh-key">SSH anahtarı</label>
+                        <button type="button" id="choose-ssh-key" class="button text-button"><i class="icon i-note" aria-hidden="true"></i> Dosyadan al</button>
+                    </div>
+                    <textarea id="ssh-key" class="secret-input" name="sshKey" rows="3" maxlength="64000" autocomplete="off" spellcheck="false" placeholder="Özel SSH anahtarını buraya yapıştır"></textarea>
+                    <div class="form-grid ssh-metadata">
+                        <label for="ssh-key-path">Anahtar yolu<input id="ssh-key-path" name="sshKeyPath" maxlength="1500" autocomplete="off" placeholder="~/.ssh/…"></label>
+                        <label for="ssh-host-fingerprint">ED25519 sunucu parmak izi<input id="ssh-host-fingerprint" name="sshHostFingerprint" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SHA256:…"></label>
+                    </div>
+                </div>
+                <fieldset class="link-fieldset" aria-labelledby="links-title">
+                    <div class="link-heading">
+                        <span id="links-title">Linkler</span>
+                        <button type="button" id="add-link" class="button text-button"><i class="icon i-plus" aria-hidden="true"></i> Link ekle</button>
+                    </div>
+                    <div id="link-fields"></div>
+                </fieldset>
+                <label for="notes">Notlar<textarea id="notes" name="notes" rows="3" maxlength="64000" placeholder="Bağlantı adımları veya hatırlatmalar"></textarea></label>
+                <label for="tags">Etiketler<input id="tags" name="tags" autocomplete="off" placeholder="Örn. iş, üretim"></label>
+                <p id="form-error" class="inline-error" role="alert" hidden></p>
+            </div>
+            <footer class="dialog-actions">
+                <button type="button" class="button secondary" data-close="editor">Vazgeç</button>
+                <button type="submit" class="button primary" id="save-record"><i class="icon i-check" aria-hidden="true"></i> Kaydet</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog id="remove-dialog" class="confirm-dialog" aria-labelledby="remove-title">
+        <form method="dialog">
+            <header class="dialog-header"><h2 id="remove-title">Kaydı sil</h2></header>
+            <p id="remove-description"></p>
+            <footer class="dialog-actions">
+                <button type="submit" value="cancel" class="button secondary">Vazgeç</button>
+                <button type="submit" value="delete" class="button danger">Sil</button>
+            </footer>
+        </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
+

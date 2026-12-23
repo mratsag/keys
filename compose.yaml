@@ -1,0 +1,18 @@
+name: keys
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8790:3000"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+volumes:
+  data:
+
